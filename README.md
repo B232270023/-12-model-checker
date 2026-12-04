@@ -50,3 +50,29 @@ stateDiagram-v2
 ```
 
 Үндсэн шилжилт: IDLE-д 4, READY-д 5, SOLD_OUT-д 4 буюу нийт **13**, мөн эхлэх 2 шилжилт. Сөрөг эсвэл тэг `refill`-ийн үл тоомсорлолтыг гурван төлөвт нэмж харуулав.
+
+## B. Шилжилтийн хүснэгт ба тестүүд
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | JUnit тестийн метод |
+|---:|---|---|---|---|---|
+| 0a | эхлэл | `new GumballMachine(3)` | `n > 0` | IDLE | `constructorPositiveStartsIdle` |
+| 0b | эхлэл | `new GumballMachine(0)` | `n == 0` | SOLD_OUT | `constructorZeroStartsSoldOut` |
+| 1 | IDLE | `insertCoin` | — | READY | `idleInsertCoinGoesReady` |
+| 2 | IDLE | `ejectCoin` | — | IDLE | `idleEjectCoinStaysIdle` |
+| 3 | IDLE | `turnCrank` | — | IDLE | `idleTurnCrankStaysIdle` |
+| 4 | IDLE | `refill(2)` | `n > 0` | IDLE | `idleRefillStaysIdle` |
+| 5 | READY | `insertCoin` | — | READY | `readyInsertCoinStaysReady` |
+| 6 | READY | `ejectCoin` | — | IDLE | `readyEjectCoinGoesIdle` |
+| 7 | READY | `turnCrank` | `gumballs > 1` | IDLE | `readyTurnCrankWithSeveralGoesIdle` |
+| 8 | READY | `turnCrank` | `gumballs == 1` | SOLD_OUT | `readyTurnCrankWithOneGoesSoldOut` |
+| 9 | READY | `refill(2)` | `n > 0` | READY | `readyRefillStaysReady` |
+| 10 | SOLD_OUT | `insertCoin` | — | SOLD_OUT | `soldOutInsertCoinStaysSoldOut` |
+| 11 | SOLD_OUT | `ejectCoin` | — | SOLD_OUT | `soldOutEjectCoinStaysSoldOut` |
+| 12 | SOLD_OUT | `turnCrank` | — | SOLD_OUT | `soldOutTurnCrankStaysSoldOut` |
+| 13 | SOLD_OUT | `refill(2)` | `n > 0` | IDLE | `soldOutRefillGoesIdle` |
+
+`refill(n <= 0)` нь гурван төлөвт өөрчлөлтгүй, `false` буцаана: `nonPositiveRefillLeavesEveryStateUntouched` тестээр нэмэлтээр шалгасан. Ингэснээр үндсэн 13 шилжилт, 2 эхлэл, 1 нэмэлт тест буюу **16 тест** байна.
+
+Шилжилтийн тестүүд нь өгсөн бэлтгэл төлөвөөс сонгосон event-ийн дараа шалгасан талбарууд зөв болсныг л харуулна. Эдгээр нь бүх дараалал дээр I1–I3 инвариант үргэлж биелэхийг батлахгүй. Ялангуяа `READY → SOLD_OUT` тест нь төлөв, үлдэгдэл, гаргасан бохийг шалгасан боловч `hasCoin`-ийг шалгаагүй тул тэр талбарын алдааг алдаж болно.
+
+`results/mvn-test-B.txt`: **16 tests run, 0 failures, 0 errors**.
