@@ -151,4 +151,14 @@ class GumballMachineTest {
             assertEquals(0, m.getDispensed());
         }
     }
+
+    @Test void regressionLastGumballMustClearCoin() {
+        GumballMachine m = new GumballMachine(1);
+        assertTrue(m.insertCoin());
+        assertTrue(m.turnCrank());
+        assertEquals(SOLD_OUT, m.getState());
+        assertEquals(0, m.getGumballs());
+        assertEquals(1, m.getDispensed());
+        assertFalse(m.hasCoin(), "The last vend must consume the inserted coin");
+    }
 }
